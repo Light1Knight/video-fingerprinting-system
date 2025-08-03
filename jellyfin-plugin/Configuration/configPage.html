@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Video Fingerprinting Configuration</title>
+    <style>
+        .configPage {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .configSection {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        
+        .configSection h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        
+        .inputContainer {
+            margin-bottom: 15px;
+        }
+        
+        .inputContainer label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .inputContainer input[type="text"],
+        .inputContainer input[type="number"],
+        .inputContainer select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            box-sizing: border-box;
+        }
+        
+        .inputContainer input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        
+        .description {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .warning {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div id="VideoFingerprintingConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
+        <div data-role="content">
+            <div class="content-primary">
+                <div class="configPage">
+                    <h2>🎬 Video Fingerprinting Configuration</h2>
+                    
+                    <div class="info">
+                        <strong>🔍 How it works:</strong> This plugin automatically analyzes your media library using visual fingerprinting 
+                        to identify movies and TV shows by their content (not filenames). Fingerprints are contributed to a 
+                        community database to help all users organize their libraries better.
+                    </div>
+
+                    <form id="VideoFingerprintingConfigForm">
+                        
+                        <!-- API Configuration -->
+                        <div class="configSection">
+                            <h3>🔗 API Configuration</h3>
+                            
+                            <div class="inputContainer">
+                                <label for="ApiUrl">Fingerprint API URL:</label>
+                                <input type="text" id="ApiUrl" name="ApiUrl" />
+                                <div class="description">URL of the fingerprinting service API</div>
+                            </div>
+                            
+                            <div class="inputContainer">
+                                <label for="ApiKey">API Key (Optional):</label>
+                                <input type="text" id="ApiKey" name="ApiKey" placeholder="Leave empty for public access" />
+                                <div class="description">API key for premium features (if available)</div>
+                            </div>
+                        </div>
+
+                        <!-- Fingerprinting Settings -->
+                        <div class="configSection">
+                            <h3>⚙️ Fingerprinting Settings</h3>
+                            
+                            <div class="inputContainer">
+                                <label>
+                                    <input type="checkbox" id="EnableAutoFingerprinting" name="EnableAutoFingerprinting" />
+                                    Enable Automatic Fingerprinting
+                                </label>
+                                <div class="description">Automatically fingerprint new media as it's added to your library</div>
+                            </div>
+                            
+                            <div class="inputContainer">
+                                <label>
+                                    <input type="checkbox" id="FingerprintOnlyNewMedia" name="FingerprintOnlyNewMedia" />
+                                    Only Fingerprint New Media
+                                </label>
+                                <div class="description">Skip media that has already been fingerprinted</div>
+                            </div>
+                            
+                            <div class="inputContainer">
+                                <label for="FingerprintingIntervalHours">Scan Interval (Hours):</label>
+                                <input type="number" id="FingerprintingIntervalHours" name="FingerprintingIntervalHours" min="1" max="168" />
+                                <div class="description">How often to scan for new media to fingerprint</div>
+                            </div>
+                            
+                            <div class="inputContainer">
+                                <label for="MinFileSizeMB">Minimum File Size (MB):</label>
+                                <input type="number" id="MinFileSizeMB" name="MinFileSizeMB" min="10" max="10000" />
+                                <div class="description">Skip files smaller than this size (excludes trailers/clips)</div>
+                            </div>
+                        </div>
+
+                        <!-- Metadata Identification Settings -->
+                        <div class="configSection">
+                            <h3>🎭 Metadata Identification</h3>
+                            
+                            <div class="info">
+                                <strong>🚀 Fast Mode:</strong> Identify movies instantly using cast, director, and writer information 
+                                from your existing metadata before performing visual analysis.
+                            </div>
+                            
+                            <div class="inputContainer">
+                                <label>
+                                    <input type="checkbox" id="EnableMetadataIdentification" name="EnableMetadataIdentification" />
+                                    Enable Metadata-Based Identification
+                                </label>
+                                <div class="description">
+                                    Use cast, director, and writer information to identify content instantly. 
+                                    This is much faster than visual analysis and works well when your library has good metadata.
+                                </div>
+                            </div>
+                            
+                            <div class="inputContainer">
+                                <label>
+                                    <input type="checkbox" id="PreferMetadataIdentification" name="PreferMetadataIdentification" />
+                                    Prefer Metadata Over Visual Analysis
+                                </label>
+                                <div class="description">
+                                    When both metadata and visual fingerprinting are available, use metadata results first. 
+                                    Visual analysis will be used as fallback.
+                                </div>
+                            </div>
+                            
+                            <div class="inputContainer">
+                                <label for="MetadataSimilarityThreshold">Metadata Match Threshold (%):</label>
+                                <input type="number" id="MetadataSimilarityThreshold" name="MetadataSimilarityThreshold" min="50" max="100" step="5" />
+                                <div class="description">
+                                    Minimum similarity required for metadata matches (75% recommended). 
+                                    Higher values = more accurate but fewer matches.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Performance Settings -->
+                        <div class="configSection">
+                            <h3>🚀 Performance Settings</h3>
+                            
+                            <div class="inputContainer">
+                                <label for="MaxConcurrentFingerprints">Max Concurrent Operations:</label>
+                                <input type="number" id="MaxConcurrentFingerprints" name="MaxConcurrentFingerprints" min="1" max="10" />
+                                <div class="description">Number of videos to fingerprint simultaneously (higher = faster but more CPU usage)</div>
+                            </div>
+                        </div>
+
+                        <!-- Community Settings -->
+                        <div class="configSection">
+                            <h3>🤝 Community Contribution</h3>
+                            
+                            <div class="warning">
+                                <strong>Privacy Note:</strong> Only fingerprint data (not personal information or file paths) 
+                                is shared with the community database.
+                            </div>
+                            
+                            <div class="inputContainer">
+                                <label>
+                                    <input type="checkbox" id="ContributeToCommunity" name="ContributeToCommunity" />
+                                    Contribute to Community Database
+                                </label>
+                                <div class="description">
+                                    Help build a shared database of video fingerprints. This improves identification 
+                                    accuracy for everyone while keeping your personal data private.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Debug Settings -->
+                        <div class="configSection">
+                            <h3>🐛 Debug & Logging</h3>
+                            
+                            <div class="inputContainer">
+                                <label>
+                                    <input type="checkbox" id="EnableDetailedLogging" name="EnableDetailedLogging" />
+                                    Enable Detailed Logging
+                                </label>
+                                <div class="description">Log detailed fingerprinting operations (useful for troubleshooting)</div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="configSection">
+                            <h3>🎯 Actions</h3>
+                            
+                            <button type="button" id="testConnection" class="emby-button emby-button-submit">
+                                Test API Connection
+                            </button>
+                            
+                            <button type="button" id="startFullScan" class="emby-button emby-button-submit">
+                                Start Full Library Scan
+                            </button>
+                            
+                            <button type="button" id="viewStats" class="emby-button emby-button-submit">
+                                View Fingerprinting Stats
+                            </button>
+                        </div>
+
+                        <br />
+                        <button type="submit" data-theme="b">Save Configuration</button>
+                        <button type="button" onclick="history.back();">Cancel</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            var pluginId = "4B0E8D7A-2F3C-4E9A-8B1D-6C5E9F2A4D8B";
+
+            $('#VideoFingerprintingConfigPage').on('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    $('#ApiUrl').val(config.ApiUrl || 'https://api.videofingerprinting.com');
+                    $('#ApiKey').val(config.ApiKey || '');
+                    $('#EnableAutoFingerprinting').prop('checked', config.EnableAutoFingerprinting);
+                    $('#ContributeToCommunity').prop('checked', config.ContributeToCommunity);
+                    $('#MaxConcurrentFingerprints').val(config.MaxConcurrentFingerprints || 2);
+                    $('#FingerprintingIntervalHours').val(config.FingerprintingIntervalHours || 24);
+                    $('#FingerprintOnlyNewMedia').prop('checked', config.FingerprintOnlyNewMedia);
+                    $('#EnableDetailedLogging').prop('checked', config.EnableDetailedLogging);
+                    $('#MinFileSizeMB').val(config.MinFileSizeMB || 100);
+                    
+                    // Metadata identification settings
+                    $('#EnableMetadataIdentification').prop('checked', config.EnableMetadataIdentification !== false);
+                    $('#PreferMetadataIdentification').prop('checked', config.PreferMetadataIdentification !== false);
+                    $('#MetadataSimilarityThreshold').val(config.MetadataSimilarityThreshold || 75);
+                    
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+
+            $('#VideoFingerprintingConfigForm').on('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+
+                var config = {
+                    ApiUrl: $('#ApiUrl').val(),
+                    ApiKey: $('#ApiKey').val(),
+                    EnableAutoFingerprinting: $('#EnableAutoFingerprinting').prop('checked'),
+                    ContributeToCommunity: $('#ContributeToCommunity').prop('checked'),
+                    MaxConcurrentFingerprints: parseInt($('#MaxConcurrentFingerprints').val()),
+                    FingerprintingIntervalHours: parseInt($('#FingerprintingIntervalHours').val()),
+                    FingerprintOnlyNewMedia: $('#FingerprintOnlyNewMedia').prop('checked'),
+                    EnableDetailedLogging: $('#EnableDetailedLogging').prop('checked'),
+                    MinFileSizeMB: parseInt($('#MinFileSizeMB').val()),
+                    
+                    // Metadata identification settings
+                    EnableMetadataIdentification: $('#EnableMetadataIdentification').prop('checked'),
+                    PreferMetadataIdentification: $('#PreferMetadataIdentification').prop('checked'),
+                    MetadataSimilarityThreshold: parseInt($('#MetadataSimilarityThreshold').val())
+                };
+
+                ApiClient.updatePluginConfiguration(pluginId, config).then(function () {
+                    Dashboard.hideLoadingMsg();
+                    Dashboard.alert('Settings saved successfully!');
+                });
+            });
+
+            // Test API Connection
+            $('#testConnection').on('click', function() {
+                Dashboard.showLoadingMsg();
+                var apiUrl = $('#ApiUrl').val();
+                
+                // Test connection to API
+                fetch(apiUrl + '/health', { method: 'GET' })
+                    .then(response => {
+                        Dashboard.hideLoadingMsg();
+                        if (response.ok) {
+                            Dashboard.alert('✅ API connection successful!');
+                        } else {
+                            Dashboard.alert('❌ API connection failed. Please check the URL.');
+                        }
+                    })
+                    .catch(error => {
+                        Dashboard.hideLoadingMsg();
+                        Dashboard.alert('❌ Could not connect to API: ' + error.message);
+                    });
+            });
+
+            // Start Full Scan
+            $('#startFullScan').on('click', function() {
+                if (confirm('This will fingerprint your entire media library. This may take several hours. Continue?')) {
+                    Dashboard.showLoadingMsg();
+                    ApiClient.ajax({
+                        type: 'POST',
+                        url: ApiClient.getUrl('VideoFingerprinting/StartFullScan')
+                    }).then(function() {
+                        Dashboard.hideLoadingMsg();
+                        Dashboard.alert('✅ Full library scan started! Check the logs for progress.');
+                    });
+                }
+            });
+
+            // View Stats
+            $('#viewStats').on('click', function() {
+                Dashboard.navigate('configurationpage?name=VideoFingerprintingStats');
+            });
+        })();
+    </script>
+</body>
+</html>

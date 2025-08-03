@@ -8,13 +8,15 @@ import json
 from pathlib import Path
 
 class SmartFingerprintAPIClient:
-    def __init__(self, base_url='http://localhost:5000'):
+    def __init__(self, base_url='https://video-fingerprinting-api.your-subdomain.workers.dev'):
         self.base_url = base_url.rstrip('/')
         self.session = requests.Session()
+        # Set timeout for Cloudflare Workers
+        self.session.timeout = 30
     
     def search_fingerprint(self, fingerprint_code, filename=None):
         """
-        Smart search for fingerprint matches.
+        Smart search for fingerprint matches using Cloudflare Workers API.
         
         Args:
             fingerprint_code (str): The fingerprint to search for
@@ -23,98 +25,144 @@ class SmartFingerprintAPIClient:
         Returns:
             dict: Search results with matches and confidence scores
         """
-        url = f"{self.base_url}/api/search"
+        url = f"{self.base_url}/search"
         data = {
             'fingerprint_code': fingerprint_code
         }
         
-        if filename:
-            data['filename'] = filename
-        
         try:
-            response = self.session.post(url, json=data)
+            response = self.session.post(url, json=data, timeout=30)
             response.raise_for_status()
             return response.json()
         except requests.RequestException as e:
             return {'error': f'Request failed: {str(e)}'}
     
-    def store_fingerprint(self, fingerprint_code, filename, duration=0, 
-                         title=None, season=None, episode=None, 
-                         release_date=None, media_type='unknown', segments=None,
-                         is_verified=False, verification_source=None):
+    def search_metadata(self, title, year=None, directors=None, cast=None, writers=None, threshold=75):
         """
-        Store a new fingerprint in the database.
+        Search for content using metadata (cast, directors, writers).
+        
+        Args:
+            title (str): Movie/show title
+            year (int, optional): Release year
+            directors (list, optional): List of director names
+            cast (list, optional): List of cast member names
+            writers (list, optional): List of writer names
+            threshold (int): Minimum similarity score (0-100)
+            
+        Returns:
+            dict: Search results with similarity scores
+        """
+        url = f"{self.base_url}/search-metadata"
+        data = {
+            'title': title,
+            'threshold': threshold
+        }
+        
+        if year:
+            data['year'] = year
+        if directors:
+            data['directors'] = directors
+        if cast:
+            data['cast'] = cast
+        if writers:
+            data['writers'] = writers
+        
+        try:
+            response = self.session.post(url, json=data, timeout=30)
+            response.raise_for_status()
+            return response.json()
+        except requests.RequestException as e:
+            return {'error': f'Request failed: {str(e)}'}
+    
+    def store_fingerprint(self, fingerprint_code, title, duration=0, 
+                         year=None, content_type='movie', contributor_hash=None,
+                         directors=None, cast_members=None, writers=None, 
+                         imdb_id=None, tmdb_id=None):
+        """
+        Store/contribute a new fingerprint to the Cloudflare database.
         
         Args:
             fingerprint_code (str): The fingerprint code
-            filename (str): Original filename
-            duration (float): Video duration in seconds
-            title (str, optional): Clean title
-            season (int, optional): Season number for TV shows
-            episode (int, optional): Episode number for TV shows
-            release_date (str, optional): Release date
-            media_type (str): 'movie', 'tv_show', or 'unknown'
-            segments (list, optional): Segment data
-            is_verified (bool): Whether this fingerprint is verified
-            verification_source (str, optional): Source of verification
+            title (str): Clean title of the content
+            duration (float): Video duration in minutes
+            year (int, optional): Release year
+            content_type (str): 'movie' or 'episode'
+            contributor_hash (str, optional): Anonymous contributor identifier
+            directors (list, optional): List of director names
+            cast_members (list, optional): List of cast member names
+            writers (list, optional): List of writer names
+            imdb_id (str, optional): IMDB identifier
+            tmdb_id (str, optional): TMDB identifier
             
         Returns:
             dict: Storage result
         """
-        url = f"{self.base_url}/api/fingerprints"
+        url = f"{self.base_url}/contribute"
         data = {
             'fingerprint_code': fingerprint_code,
-            'filename': filename,
-            'duration': duration,
-            'media_type': media_type,
-            'is_verified': is_verified
+            'title': title,
+            'duration_minutes': int(duration),
+            'content_type': content_type
         }
         
-        if verification_source:
-            data['verification_source'] = verification_source
+        if year:
+            data['year'] = year
+        if contributor_hash:
+            data['contributor_hash'] = contributor_hash
+        if directors:
+            data['directors'] = directors
+        if cast_members:
+            data['cast_members'] = cast_members
+        if writers:
+            data['writers'] = writers
+        if imdb_id:
+            data['imdb_id'] = imdb_id
+        if tmdb_id:
+            data['tmdb_id'] = tmdb_id
         
-        if title:
-            data['title'] = title
-        if season is not None:
-            data['season'] = season
-        if episode is not None:
-            data['episode'] = episode
+        try:
+            response = self.session.post(url, json=data, timeout=30)
+            response.raise_for_status()
+            return response.json()
+        except requests.RequestException as e:
+            return {'error': f'Request failed: {str(e)}'}
         if release_date:
             data['release_date'] = release_date
         if segments:
             data['segments'] = segments
         
+    
+    def get_stats(self):
+        """
+        Get database statistics from Cloudflare API.
+        
+        Returns:
+            dict: Database statistics
+        """
+        url = f"{self.base_url}/stats"
+        
         try:
-            response = self.session.post(url, json=data)
+            response = self.session.get(url, timeout=30)
             response.raise_for_status()
             return response.json()
         except requests.RequestException as e:
             return {'error': f'Request failed: {str(e)}'}
     
-    def verify_fingerprint(self, fingerprint_code, title=None, season=None, 
-                          episode=None, release_date=None, media_type=None,
-                          verification_source='manual'):
+    def test_connection(self):
         """
-        Mark a fingerprint as verified and add metadata.
+        Test connection to the Cloudflare API.
         
-        Args:
-            fingerprint_code (str): The fingerprint code to verify
-            title (str, optional): Clean title
-            season (int, optional): Season number for TV shows
-            episode (int, optional): Episode number for TV shows
-            release_date (str, optional): Release date
-            media_type (str, optional): 'movie', 'tv_show', or 'unknown'
-            verification_source (str): Source of verification
-            
         Returns:
-            dict: Verification result
+            dict: Connection test result
         """
-        url = f"{self.base_url}/api/fingerprints/{fingerprint_code}/verify"
-        data = {
-            'verification_source': verification_source
-        }
+        url = f"{self.base_url}/health"
         
-        if title is not None:
+        try:
+            response = self.session.get(url, timeout=10)
+            response.raise_for_status()
+            return response.json()
+        except requests.RequestException as e:
+            return {'error': f'Connection failed: {str(e)}'}
             data['title'] = title
         if season is not None:
             data['season'] = season

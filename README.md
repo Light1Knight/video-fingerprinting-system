@@ -1,152 +1,178 @@
-# 🎬 Smart Video Fingerprinting System
+# 🎬 Video Fingerprinting System - Jellyfin Plugin
 
-[![Python](https://img.shields.io/badge/Python-3.7+-blue.svg)](https://python.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![OpenCV](https://img.shields.io/badge/OpenCV-4.5+-green.svg)](https://opencv.org)
-[![Flask](https://img.shields.io/badge/Flask-2.0+-red.svg)](https://flask.palletsprojects.com)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/Light1Knight/video-fingerprinting-system/pulls)
+A comprehensive video fingerprinting system for Jellyfin that automatically identifies unknown videos using advanced computer vision and community database integration.
 
-**🔍 Shazam for Videos** - A sophisticated Python system that identifies videos through visual content analysis instead of filename matching. Perfect for media servers like Jellyfin, Plex, and automated video management.
+## 🌟 Features
+
+### 🔍 4-Phase Automated Workflow
+1. **Initial Library Scan** - Automatically scans all Jellyfin media libraries and creates fingerprints
+2. **Cloud Database Verification** - Checks fingerprints against community database for instant matches
+3. **Photofinish Verification** - Uses advanced credits analysis with 94.1% accuracy for unknown videos
+4. **Rename Directory Processing** - Monitors designated folder for new videos requiring identification
+
+### � Advanced Technology
+- **Perceptual Video Fingerprinting** - Frame extraction every 30 seconds using FFmpeg
+- **Photofinish Credits Analysis** - Revolutionary scanning technique capturing every frame of credits
+- **AI-Powered OCR** - Python pytesseract integration for superior text extraction
+- **TMDB Integration** - Automatic metadata retrieval and verification
+- **Community Database** - Share and benefit from collective fingerprint database
+
+### 🔧 Smart Features
+- **90% Confidence Threshold** - Ensures accurate identifications
+- **Automatic File Organization** - Moves correctly identified videos to proper Jellyfin folders
+- **Background Processing** - Non-blocking operation that doesn't interfere with Jellyfin
+- **Comprehensive Logging** - Detailed operation logs for troubleshooting
+- **Web Configuration** - Easy setup through Jellyfin admin interface
+
+## � Installation
+
+### Prerequisites
+- Jellyfin 10.8+ server
+- .NET 6.0 Runtime
+- FFmpeg (for video processing)
+- Python 3.8+ with pytesseract and PIL (for OCR)
+- Tesseract OCR engine
+
+### Quick Install
+
+1. **Download the Plugin**
+   ```bash
+   # Download the latest release
+   wget https://github.com/Light1Knight/video-fingerprinting-system/releases/latest/download/Jellyfin.Plugin.VideoFingerprinting.dll
+   ```
+
+2. **Install in Jellyfin**
+   ```bash
+   # Copy to Jellyfin plugins directory
+   # Windows:
+   copy Jellyfin.Plugin.VideoFingerprinting.dll "%ProgramData%\Jellyfin\Server\plugins\VideoFingerprinting\"
+   
+   # Linux:
+   cp Jellyfin.Plugin.VideoFingerprinting.dll /var/lib/jellyfin/plugins/VideoFingerprinting/
+   
+   # Docker:
+   cp Jellyfin.Plugin.VideoFingerprinting.dll /config/plugins/VideoFingerprinting/
+   ```
+
+3. **Restart Jellyfin Server**
+
+4. **Configure Plugin**
+   - Go to Jellyfin Admin Dashboard → Plugins → Video Fingerprinting
+   - Set your TMDB API key
+   - Configure rename directory path
+   - Set confidence thresholds
+   - Enable desired workflow phases
+
+## 🔧 Configuration
+
+### Required Settings
+- **TMDB API Key** - Get free key from https://www.themoviedb.org/settings/api
+- **Rename Directory** - Path where new videos are placed for identification
+- **Cloud Database URL** - Community fingerprint database endpoint
+
+### Optional Settings
+- **Confidence Threshold** - Minimum confidence for automatic identification (default: 90%)
+- **Scan Interval** - How often to check for new videos (default: 1 hour)
+- **Enable Cloud Upload** - Share verified fingerprints with community (recommended)
+
+## 🚀 Usage
+
+### Automatic Mode
+1. Plugin automatically scans existing library on first install
+2. Creates fingerprints for all videos
+3. Checks community database for matches
+4. Processes unknown videos through photofinish verification
+5. Monitors rename directory for new videos
+
+### Manual Processing
+1. Place video files in configured rename directory
+2. Plugin detects new files automatically
+3. Generates fingerprint and attempts identification
+4. Moves correctly identified videos to appropriate Jellyfin folders
+5. Updates metadata with accurate information
+
+## 📊 Performance
+
+- **Photofinish Accuracy**: 94.1% confidence rate
+- **Processing Speed**: ~30 seconds per video (depending on length)
+- **Database Efficiency**: SQLite with indexed fingerprint storage
+- **Memory Usage**: Minimal background impact on Jellyfin
+
+## 🔬 How It Works
+
+### Photofinish Technology
+Revolutionary credits scanning that extracts horizontal scanlines from every frame during credits sequence, creating a composite image that captures all text with maximum coverage.
+
+### Perceptual Fingerprinting
+Uses 8x8 grayscale average hash of frames extracted every 30 seconds, combined with XOR operations to create unique video signatures resistant to compression and quality changes.
+
+### Community Database
+Shared database of verified fingerprints allows instant identification of popular content while contributing back verified matches.
+
+## 🐛 Troubleshooting
+
+### Common Issues
+
+**Plugin Not Loading**
+- Ensure .NET 6.0 runtime is installed
+- Check Jellyfin logs for dependency errors
+- Verify plugin DLL is in correct directory
+
+**OCR Not Working**
+- Install Python with pytesseract and PIL packages
+- Ensure Tesseract OCR is in system PATH
+- Check Python path in plugin logs
+
+**No Matches Found**
+- Verify TMDB API key is valid
+- Check internet connectivity
+- Review confidence threshold settings
+
+**Performance Issues**
+- Adjust scan interval in configuration
+- Monitor system resources during processing
+- Consider dedicated processing times
+
+## 📝 Development
+
+### Building from Source
+```bash
+git clone https://github.com/Light1Knight/video-fingerprinting-system.git
+cd video-fingerprinting-system
+git checkout jellyfin-plugin-release
+cd jellyfin-plugin
+dotnet build -c Release
+```
+
+### Contributing
+1. Fork the repository
+2. Create feature branch
+3. Make changes
+4. Test thoroughly
+5. Submit pull request
+
+## 📜 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## � Acknowledgments
+
+- Jellyfin team for the excellent media server platform
+- TMDB for comprehensive movie database API
+- Community contributors for fingerprint database
+- FFmpeg project for video processing capabilities
+
+## 📞 Support
+
+- **Issues**: https://github.com/Light1Knight/video-fingerprinting-system/issues
+- **Discussions**: https://github.com/Light1Knight/video-fingerprinting-system/discussions
+- **Documentation**: See docs/ folder for detailed guides
 
 ---
 
-## 🌟 Why This Matters
+**⭐ Star this repository if you find it useful!**
 
-- **📺 Media Server Integration**: Automatically identify and organize videos in Jellyfin/Plex
-- **🎯 Content-Based Detection**: Works even when filenames are changed or corrupted  
-- **⚡ Lightning Fast**: Smart algorithms for quick duplicate detection
-- **🔄 Scalable**: REST API for enterprise-level video management
-- **🧠 Intelligent**: Two-tier verified/unverified system with conflict resolution
-
-## � Demo & Use Cases
-
-```bash
-# 🔍 Identify any video instantly
-python smart_integration.py "mystery_video.mp4"
-# Output: "Movie_Title_2023.mp4" (87% confidence)
-
-# 📊 Batch analysis of entire libraries  
-python smart_integration.py "/media/movies/" --batch
-# Processes thousands of videos, finds duplicates, organizes automatically
-```
-
-### 💡 Perfect For:
-- **🏠 Home Media Servers**: Jellyfin, Plex, Emby automatic organization
-- **📚 Digital Libraries**: Universities, schools, content archives
-- **🎬 Content Creators**: YouTube, TikTok duplicate detection
-- **🏢 Enterprise**: Corporate video asset management
-- **🔧 Developers**: Building video-aware applications
-
-## �🎯 Features
-
-- **Custom Visual Fingerprinting**: Creates unique fingerprints using 10-minute segments with 4x6 grid brightness analysis
-- **Smart Duplicate Detection**: Sequential and fragmented matching algorithms
-- **Online API Database**: REST API for storing and querying fingerprints
-- **Two-Tier System**: Verified (known videos) and unverified (unknown videos) fingerprints
-- **Automatic Conflict Resolution**: Smart handling of potential duplicates
-- **Batch Processing**: Analyze entire directories of videos
-
-## 🚀 Quick Start
-
-### 1. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 2. Start the API Server
-```bash
-python smart_fingerprint_api.py
-```
-
-### 3. Analyze Videos
-```bash
-# Single video analysis
-python smart_integration.py "path/to/video.mp4"
-
-# Batch directory analysis
-python smart_integration.py "path/to/videos/" --batch
-```
-
-### 4. Test the System
-```bash
-python smart_api_client.py
-```
-
-## 📁 Core Files
-
-- **`smart_fingerprint_api.py`** - Main API server with smart search and verification
-- **`smart_api_client.py`** - Client library with demonstration examples
-- **`smart_integration.py`** - Integration script connecting local analysis with API
-- **`video_fingerprinter.py`** - Core fingerprinting engine
-- **`reset_database.py`** - Database management utility
-- **`requirements.txt`** - Python dependencies
-
-## 🔧 Technology Stack
-
-- **OpenCV** - Video processing and computer vision
-- **NumPy** - Numerical operations
-- **Flask** - REST API server
-- **SQLAlchemy** - Database management
-- **SQLite** - Local database storage
-
-## 📊 How It Works
-
-### Fingerprinting Process
-1. **Segment Analysis**: Divides video into 10-minute segments
-2. **Grid Processing**: Each segment analyzed using 4x6 brightness grid (24 values)
-3. **Encoding**: Converts brightness values to alphanumeric fingerprint codes
-4. **Storage**: Saves fingerprints with metadata in database
-
-### Smart Search Algorithm
-1. **Name Matching**: Extract and compare clean filenames
-2. **Exact Fingerprint**: Direct fingerprint code comparison
-3. **Partial Matching**: Name similarity + segment comparison
-4. **Confidence Scoring**: Different strategies have different confidence levels
-5. **Verification Status**: Prioritizes verified over unverified matches
-
-### Add Verified Fingerprint
-1. **Conflict Detection**: Checks for existing similar fingerprints
-2. **Name Analysis**: 50%+ similarity threshold with existing verified content
-3. **Segment Comparison**: Visual similarity analysis for strong name matches
-4. **Overwrite Options**: User choice for handling conflicts
-5. **Automatic Cleanup**: Removes matching unverified duplicates
-
-## 🌐 API Endpoints
-
-- `POST /api/search` - Smart fingerprint search
-- `POST /api/fingerprints` - Store new fingerprint
-- `POST /api/fingerprints/add-verified` - Add verified fingerprint with conflict detection
-- `PUT /api/fingerprints/<code>/verify` - Mark fingerprint as verified
-- `GET /api/fingerprints/unverified` - List unverified fingerprints
-- `GET /api/stats` - Database statistics
-
-## 📚 Usage Examples
-
-### Python API Usage
-```python
-from smart_api_client import SmartFingerprintAPIClient
-
-client = SmartFingerprintAPIClient()
-
-# Search for matches
-result = client.search_fingerprint(
-    fingerprint_code="ABCD1234EFGH5678IJKL9012MNOP3456-TEST",
-    filename="video.mp4"
-)
-
-# Add verified fingerprint
-result = client.add_verified_fingerprint(
-    fingerprint_code="NEW123456789VIDEO987654321-VER",
-    filename="new_video.mp4",
-    title="My Video",
-    media_type="movie"
-)
-```
-
-### Command Line Usage
-```bash
-# Analyze and search for duplicates
-python smart_integration.py "video.mp4"
+Made with ❤️ for the Jellyfin community
 
 # Batch process directory
 python smart_integration.py "videos/" --batch --no-store

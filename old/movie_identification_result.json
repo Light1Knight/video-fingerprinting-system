@@ -1,0 +1,30 @@
+{
+  "title": "Back to the Future",
+  "year": 1985,
+  "confidence": 0.9411764705882353,
+  "director": "Robert Zemeckis",
+  "found_cast": [
+    "MICHAEL J FOX",
+    "GEORGE DCNIZO",
+    "MICHAEL J FOX",
+    "GEORGE DCNIZO",
+    "JAMES TOLKAN",
+    "JAMES TOLKAN",
+    "CHRISTOPHER LLOYD",
+    "MARC MCLURE"
+  ],
+  "found_crew": [
+    "STEVEN SPIELBERG",
+    "BOB GALE",
+    "ROBERT ZEMECKIS",
+    "ROBERT ZEMECKIS",
+    "FRANK MARSHALL",
+    "ROBERT ZEMECKIS",
+    "ROBERT ZEMECKIS",
+    "STEVEN SPIELBERG"
+  ],
+  "tmdb_search_terms": [
+    "Robert Zemeckis Michael J Fox",
+    "Back to the Future 1985"
+  ]
+}

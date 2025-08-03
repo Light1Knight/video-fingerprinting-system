@@ -1,0 +1,9 @@
+# Additional requirements for credits-based identification
+opencv-python>=4.8.0
+pytesseract>=0.3.10
+Pillow>=9.5.0
+
+# Note: You also need to install Tesseract OCR system:
+# Windows: Download from https://github.com/UB-Mannheim/tesseract/wiki
+# Linux: sudo apt-get install tesseract-ocr
+# macOS: brew install tesseract
